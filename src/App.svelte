@@ -1,4 +1,5 @@
 <script>
+  import { onMount } from 'svelte';
   // Mainīgais, kas saglabā ievades lauka vērtību
   let ievade = "";
 
@@ -10,6 +11,39 @@
 
   // Teksts, kas tiek rediģēts ievades laukā rediģēšanas režīmā
   let redigejamaisTeksts = "";
+
+  // Skripts, ko es izmantoju, lai nomērītu datus priekš aplikāciju salīdzinājuma, jo es neizmantoju datubāzi
+  onMount(function () {
+    // Izveido objektu, kas ļauj nolasīt URL parametrus (piemēram, ?tasks=50)
+    const params = new URLSearchParams(window.location.search);
+
+    // No URL paņem paremtra "tasks" vērtību
+    // Piemērs: ?tasks=10 -> tasksParam = "10"
+    const tasksParams = params.get('tasks');
+
+    // Ja URL nav parametra "tasks", tad neko nedara
+    // Atstāj tukšu uzdevumu sarakstu
+    if (!tasksParams) {
+      return;
+    }
+
+    // Pārvērš parametra vērtību no teksta un skaitli
+    const count = parseInt(tasksParams, 10);
+
+    // Pārbauda:
+    // 1) Vai skaitlis nav NaN (nav skaitlis)
+    // 2) Vai skaitlis nav negatīvs
+    // Ja kaut kas nav pareizi, tad neko nedara
+    if (Number.isNaN(count) || count < 0) {
+      return;
+    }
+
+    // Izveido masīvu ar uzdevuma saraksta garumu
+    // Piemēram: count = 3, tad uzdevumu saraksts izskatās šādi. ["Uzdevums 1", "Uzdevums 2", "Uzdevums 3"]
+    uzdevumi = Array.from({ length: count }, function (unused, index){
+      return `Uzdevums ${index + 1}`
+    });
+  });
 
   // Funkcija, kas pievieno jaunu uzdevumu
   function addTask() {
